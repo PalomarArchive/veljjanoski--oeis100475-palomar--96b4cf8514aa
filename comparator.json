@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA100475.conjecture"
+  ],
+  "definition_names": [
+    "OeisA100475.reverseDigits",
+    "OeisA100475.aStartAt",
+    "OeisA100475.IsUltimatelyPeriodic"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

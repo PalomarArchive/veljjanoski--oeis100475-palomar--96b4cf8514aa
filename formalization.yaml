@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "OEIS A100475: the reverse-prime map never loops"
+  description: >-
+    Let f(y) be the decimal reversal of the y-th prime (f(1) = 2, f(2) = 3, f(5) = 11, f(11) = 13).
+    OEIS A100475 is the orbit of 1 under f, and its entry asks (Jonathan Vos Post, 2004) whether the
+    orbit of any other positive start ever enters a loop. This project proves that it never does,
+    i.e. the negation of the formal-conjectures statement OeisA100475.conjecture: the number of
+    digits never decreases along an orbit (p_y > y, and a prime never ends in 0), so on a cycle it
+    is a constant D and every cycle element v satisfies p_v < 10^D; for D <= 4 this forces
+    v <= 1229, and a kernel-checked table of the first 1230 primes with an escape-time ranking
+    shows that no cycle stays below 1230; for D >= 5 it contradicts the bound pi'(10^D) < 10^(D-1)
+    on the number of primes below 10^D, proved
+    for D = 5, ..., 8 by Legendre's sieve recursion evaluated by the Lean kernel and for D >= 9
+    by Chebyshev's bound theta(x) <= x log 4 with the split point 10^(D-2).
+  authors:
+    - "Daniel Veljjanoski"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Daniel Veljjanoski"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A63", "11N05", "11B83"]
+
+sources:
+  - title: "A100475: Prime-th recurrence with reversal at each step"
+    type: "web page"
+    location: "https://oeis.org/A100475"
+    relationship: "formalizes"
+    note: >-
+      The question is the comment of Jonathan Vos Post (Nov 22 2004): "Starting at other than
+      a(n) = 1, does this sequence ever go into a loop?" The entry gives no answer (its links include
+      Rosser's theorem on the growth of the n-th prime). This project answers the question in the
+      negative.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Essai sur la théorie des nombres (2nd ed.)"
+    authors:
+      - "Adrien-Marie Legendre"
+    type: "book"
+    location: "Paris, Courcier, 1808"
+    relationship: "adapts"
+    note: >-
+      Legendre's sieve count of the integers up to x with no prime factor among the first a primes
+      (inclusion-exclusion), in the recursive form phi(x, a) = phi(x, a-1) - phi(x/p_a, a-1) used
+      by Meissel, bounds the number of primes below 10^D for D = 5, ..., 8; it is formalised as a
+      List.rec over the primes up to 300 and evaluated by the kernel (in chunks for 10^7 and 10^8).
+    license: "unknown"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/feacabbcf6ed2e7b622663c3e1c0f61038183392/FormalConjectures/OEIS/100475.lean"
+    relationship: "builds-on"
+    note: >-
+      The definitions reverseDigits, aStartAt and IsUltimatelyPeriodic are copied verbatim from
+      formal-conjectures (Apache-2.0), where the statement conjecture (existence of a looping
+      start) is stated with sorry and tagged research open; the theorem here is its negation.
+  - id: "https://github.com/veljjanoski/formal-conjectures-proofs/blob/d1543096ba407de55109a43ab603305d97feb744/FcProofs/OeisA100475.lean"
+    relationship: "other"
+    note: >-
+      The same proof in the author's proof repository, importing the statement from
+      formal-conjectures at a pinned commit and checked against it with type_of%.
+
+status:
+  scope: >-
+    Formalized: for every start x > 0 with x /= 1, the sequence aStartAt x is not ultimately
+    periodic, i.e. the orbit of x under y -> reverse(p_y) never enters a loop (the negation of
+    the formal-conjectures statement). The proof covers x = 1 as well, but the registered
+    statement excludes it as the formal-conjectures statement does. Not formalized: the values of
+    the sequence A100475 itself.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Fable 5.1 (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: a Claude Code agent found the argument (digit-count monotonicity, the
+        finite check below 1230, Legendre's sieve count for 10^5 to 10^8 and the Chebyshev
+        split for larger sizes), checked it numerically with Python scripts, measured the kernel
+        cost of the sieve counts and chunked them, wrote the Lean proof and the metadata, using
+        lake build and #print axioms; the author chose the target, directed the work and checked
+        the statement and the result.
+      cost:
+        wall_time: "about six hours"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The author selected the statement from formal-conjectures, and an AI agent wrote the proof
+    under the author's direction. The definitions were not changed; the theorem is the negation
+    of the original statement because the original statement is false.
+
+fidelity:
+  divergences: >-
+    The definitions are copied verbatim from formal-conjectures; only the import differs
+    (Mathlib instead of FormalConjecturesUtil, which this project cannot import), the
+    formal-conjectures attribute category research open is dropped, and the docstring of the
+    statement gains a paragraph saying that it states the negation. The theorem is the negation
+    of the formal-conjectures statement conjecture (which asks for a looping start), stated with
+    the same name and hypotheses, since that statement is false.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The proof is checked by the Lean kernel; #print axioms gives only propext,
+    Classical.choice and Quot.sound. Before the formalisation a Python script computed the
+    orbits of all starts up to 1229 (every orbit leaves that range within nine steps, so no
+    cycle exists below 1230) and the Legendre sieve counts at 10^4 and 10^5 both by direct
+    enumeration and by the recursion (they agree) and at 10^6, 10^7 and 10^8 by the recursion;
+    the kernel re-derives all of these values. A script checked that the
+    definitions in Challenge.lean and Solution.lean are identical to the formal-conjectures
+    ones. No human mathematical review of the proof beyond the author's.
+
+alignment:
+  namespace: "OeisA100475"
+  statements:
+    - source: "OEIS A100475, question of Jonathan Vos Post (Nov 22 2004)"
+      lean: "OeisA100475.conjecture"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Negative answer: no start x > 1 has an ultimately periodic orbit under
+        y -> reverse(p_y). The formal-conjectures statement asks for such a start; the theorem
+        is its negation.
+
+acknowledgements: >-
+  Mathlib (in particular Chebyshev's bound on theta and the digits API); formal-conjectures for
+  the statement and the definitions; the OEIS and Jonathan Vos Post for the question.
